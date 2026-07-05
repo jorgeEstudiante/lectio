@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Leyendo: ' + ${titulo}">Leyendo</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <div class="header">
+        <span class="header-titulo"><strong th:text="${titulo}">T&iacute;tulo</strong> <span th:text="${autor}"></span></span>
+        <form th:action="@{/lectura/limpiar}" method="post" style="display:inline">
+            <button type="submit" class="header-accion">Cerrar libro</button>
+        </form>
+    </div>
+
+    <div class="controles-sup">
+        <form th:action="@{/lectura/navegar}" method="post" style="display:inline">
+            <input type="hidden" name="accion" value="capitulo">
+            <select name="capitulo" class="ctrl" onchange="this.form.submit()">
+                <option value="" disabled>Cap&iacute;tulo</option>
+                <option th:each="cap, stat : ${capitulos}" th:value="${stat.index}"
+                        th:text="${cap.titulo}" th:selected="${capituloActual != null and cap.titulo == capituloActual.titulo}">
+                </option>
+            </select>
+        </form>
+
+        <form th:action="@{/lectura/navegar}" method="post" style="display:inline">
+            <input type="hidden" name="accion" value="aleatorio">
+            <button type="submit" class="ctrl">Aleatorio</button>
+        </form>
+
+        <div class="busqueda-wrap">
+            <form th:action="@{/lectura/buscar}" method="post" style="display:flex;gap:4px">
+                <input type="text" name="q" class="busqueda-input" placeholder="Buscar..." th:value="${query}">
+                <button type="submit" class="busqueda-btn">Buscar</button>
+            </form>
+            <span th:if="${totalResultados != null and totalResultados > 0}" class="resultado-info">
+                <form th:action="@{/lectura/resultado-busqueda}" method="post" style="display:inline">
+                    <input type="hidden" name="dir" value="anterior">
+                    <button type="submit" class="ctrl" style="padding:2px 8px">&larr;</button>
+                </form>
+                <span th:text="${resultadoBusquedaIdx + '/' + totalResultados}">1/10</span>
+                <form th:action="@{/lectura/resultado-busqueda}" method="post" style="display:inline">
+                    <input type="hidden" name="dir" value="siguiente">
+                    <button type="submit" class="ctrl" style="padding:2px 8px">&rarr;</button>
+                </form>
+            </span>
+        </div>
+    </div>
+
+    <div class="oracion-wrap">
+        <div class="oracion" th:text="${oracionActual}">Oraci&oacute;n actual</div>
+        <div class="oracion-num" th:text="${indiceActual + 1 + ' / ' + totalOraciones}">0 / 0</div>
+        <div class="progreso">
+            <div class="progreso-bar" th:style="'width:' + ${progreso} + '%'"></div>
+        </div>
+    </div>
+
+    <form id="formNavegar" th:action="@{/lectura/navegar}" method="post" style="display:none">
+        <input type="hidden" name="accion" id="inputAccion" value="">
+    </form>
+
+    <div class="nav-inf">
+        <button type="button" class="nav-btn" id="btnAnterior" th:disabled="${!hayAnterior}">&larr; Anterior</button>
+        <button type="button" class="nav-btn" id="btnSiguiente" th:disabled="${!haySiguiente}">Siguiente &rarr;</button>
+    </div>
+
+    <script>
+        const navForm = document.getElementById('formNavegar');
+        const accionInput = document.getElementById('inputAccion');
+
+        document.getElementById('btnAnterior').addEventListener('click', () => {
+            accionInput.value = 'anterior';
+            navForm.submit();
+        });
+        document.getElementById('btnSiguiente').addEventListener('click', () => {
+            accionInput.value = 'siguiente';
+            navForm.submit();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                accionInput.value = 'anterior';
+                navForm.submit();
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                accionInput.value = 'siguiente';
+                navForm.submit();
+            }
+        });
+    </script>
+</body>
+</html>

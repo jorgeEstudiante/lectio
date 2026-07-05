@@ -1,0 +1,11 @@
+target/
+*.jar
+*.class
+HELP.md
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+.sts4-cache
+.vscode/

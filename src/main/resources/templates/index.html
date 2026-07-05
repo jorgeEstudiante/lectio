@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lector oraci&oacute;n por oraci&oacute;n</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <div class="subir-wrap">
+        <form th:action="@{/cargar}" method="post" enctype="multipart/form-data">
+            <div class="subir-area" id="dropArea">
+                <div class="subir-icono">+</div>
+                <div class="subir-texto">Arrastra o selecciona un libro</div>
+                <div class="subir-sub">EPUB &middot; PDF</div>
+                <input type="file" name="archivo" id="fileInput" accept=".epub,.pdf">
+                <button type="submit" class="subir-btn" id="btnCargar">Cargar libro</button>
+            </div>
+            <div th:if="${error}" class="error" th:text="${error}"></div>
+        </form>
+    </div>
+
+    <script>
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const btnCargar = document.getElementById('btnCargar');
+
+        dropArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                btnCargar.textContent = 'Cargar: ' + fileInput.files[0].name;
+            }
+        });
+
+        dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.classList.add('dragover'); });
+        dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                btnCargar.textContent = 'Cargar: ' + fileInput.files[0].name;
+            }
+        });
+    </script>
+</body>
+</html>
